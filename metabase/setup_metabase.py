@@ -5,7 +5,7 @@ B = os.environ.get("MB_URL", "http://metabase:3000") + "/api"
 EMAIL, PWD = os.environ["MB_ADMIN_EMAIL"], os.environ["MB_ADMIN_PASSWORD"]
 WAREHOUSE = {"engine": "postgres", "name": "ENCOMENDAS (dbt)", "is_full_sync": True,
              "details": {"host": "postgres", "port": 5432, "dbname": os.environ["POSTGRES_DB"],
-                         "user": os.environ["POSTGRES_USER"], "password": os.environ["POSTGRES_PASSWORD"],
+                         "user": "metabase_ro", "password": os.environ["MB_RO_PASSWORD"],  # read-only role
                          "ssl": False, "schema-filters-type": "inclusion", "schema-filters-patterns": "dw_dbt"}}
 
 

@@ -22,3 +22,8 @@ models:
       +materialized: view
     marts:
       +materialized: table
+      +grants: {select: ["metabase_ro"]}   # Metabase reads the marts only (role made by docker/init-roles.sh)
+
+# metabase_ro also needs USAGE on the schema to see the granted tables.
+on-run-end:
+  - "grant usage on schema {{ target.schema }} to metabase_ro"
