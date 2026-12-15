@@ -1,0 +1,21 @@
+# SCD Type 2 (replaces SQL_update_db.sql). Each `dbt snapshot` compares the seed with the snapshot table:
+#   updated_at changed -> old version gets dbt_valid_to, new version inserted (same business id)
+#   row removed        -> current version gets dbt_valid_to = run time (soft delete)
+snapshots:
+  - name: snap_product
+    relation: ref('stg_products')
+    config:
+      schema: snapshots          # -> dw_dbt_snapshots
+      unique_key: product_id
+      strategy: timestamp
+      updated_at: updated_at     # becomes dbt_valid_from of the new version
+      hard_deletes: invalidate
+
+  - name: snap_client
+    relation: ref('stg_clients')
+    config:
+      schema: snapshots
+      unique_key: client_id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: invalidate

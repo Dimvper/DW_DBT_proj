@@ -1,0 +1,31 @@
+# Generic tests: dbt turns each line into a query that must return 0 rows.
+models:
+  - name: dim_factory
+    columns:
+      - name: factory_key
+        data_tests: [unique, not_null]
+  - name: dim_product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [not_null]
+  - name: dim_client
+    columns:
+      - name: client_key
+        data_tests: [unique, not_null]
+      - name: client_id
+        data_tests: [not_null]
+  - name: fact_deliveries
+    columns:
+      - name: delivery_id
+        data_tests: [unique, not_null]
+      - name: product_key   # = foreign key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: product_key}}
+      - name: client_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_client'), field: client_key}}
+      - name: factory_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_factory'), field: factory_key}}

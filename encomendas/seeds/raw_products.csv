@@ -1,0 +1,11 @@
+product_id,name,description,price_unit,updated_at
+1,Parafuso M6,"Parafuso sextavado em aço inox, 6mm",0.15,2024-01-01
+2,Parafuso M8,"Parafuso sextavado em aço inox, 8mm",0.22,2024-01-01
+3,Porca M6,"Porca em aço galvanizado, 6mm",0.05,2024-01-01
+4,Anilha 8mm,Anilha lisa em aço zincado,0.03,2024-01-01
+5,Rolamento 6204,Rolamento de esferas 20x47x14,4.9,2024-01-01
+6,Rolamento 6305,Rolamento de esferas 25x62x17,7.5,2024-01-01
+7,Correia Trapezoidal,Correia em borracha perfil A,12.8,2024-01-01
+8,Motor Elétrico 1kW,Motor trifásico 1kW 1400rpm,189.0,2024-01-01
+9,Motor Elétrico 3kW,Motor trifásico 3kW 1400rpm,349.0,2024-01-01
+10,Bomba Hidráulica,Bomba de engrenagens 10cc,229.9,2024-01-01

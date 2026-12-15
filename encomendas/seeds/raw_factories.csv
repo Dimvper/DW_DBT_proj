@@ -1,0 +1,11 @@
+factory_id,name,description,location
+1,Fábrica Norte,Produção de componentes metálicos,Maia
+2,Fábrica Litoral,Montagem de motores e bombas,Aveiro
+3,Fábrica Centro,Produção de perfis e chapas,Leiria
+4,Fábrica Sul,Componentes elétricos,Setúbal
+5,Fábrica Minho,Fixação e pequenas peças,Braga
+6,Fábrica Interior,Armazém e logística,Viseu
+7,Fábrica Douro,Tratamento de superfícies,Vila Real
+8,Fábrica Atlântico,Produção de válvulas e tubagens,Matosinhos
+9,Fábrica Planície,Montagem de quadros elétricos,Évora
+10,Fábrica Algarve,Embalagem e expedição,Faro

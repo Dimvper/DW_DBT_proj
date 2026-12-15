@@ -1,0 +1,78 @@
+# docker compose up -d   -> Postgres, dbt build, Metabase (http://localhost:3000)
+# docker compose run --rm dbt dbt build   -> re-run dbt after editing seeds/models
+# Credentials come from .env (copy .env.example), never written in this file.
+#
+# Backup (whole DW: schemas, tables, indexes, views) -> ./backups on the host:
+#   mkdir -p backups && docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/dw_$(date +%F).dump
+# Restore (drops and recreates the objects in the dump):
+#   docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < backups/dw_YYYY-MM-DD.dump
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped   # restart after a crash or Docker restart, not after `docker compose stop`
+    mem_limit: 2g             # cap for heavy analytical queries
+    cpus: 2
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"   # 5433 on the host: your local Postgres already uses 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-metabase-db.sql:/docker-entrypoint-initdb.d/init-metabase-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  dbt:
+    build: ./encomendas
+    environment:   # read by encomendas/profiles.yml
+      DB_HOST: postgres   # inside the Docker network: service name + container port
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./encomendas:/dbt   # edits to seeds/models are picked up without rebuilding the image
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  metabase:
+    image: metabase/metabase:v0.66.1
+    restart: unless-stopped
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: 5432
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: ${POSTGRES_USER}
+      MB_DB_PASS: ${POSTGRES_PASSWORD}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  metabase-setup:
+    image: python:3.11-slim
+    command: ["python", "/setup_metabase.py"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL}
+      MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD}
+    volumes:
+      - ./metabase/setup_metabase.py:/setup_metabase.py:ro
+    depends_on:
+      metabase:
+        condition: service_started
+      dbt:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:   # named volume: data survives `docker compose down` (only `down -v` deletes it)

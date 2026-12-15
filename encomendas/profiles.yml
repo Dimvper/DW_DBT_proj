@@ -1,0 +1,16 @@
+# dbt reads this file because it sits in the folder you run dbt from (it wins over ~/.dbt/profiles.yml).
+# Values come from environment variables so the same file works on your Mac and in Docker.
+#   Mac:    set -a; source ../.env; set +a      (host/port default to localhost:5433)
+#   Docker: docker-compose.yml sets DB_HOST=postgres, DB_PORT=5432
+encomendas:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DB_HOST', 'localhost') }}"
+      port: "{{ env_var('DB_PORT', '5433') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: dw_dbt   # Metabase syncs this schema (metabase/setup_metabase.py)
+      threads: 4

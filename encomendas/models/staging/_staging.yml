@@ -1,0 +1,23 @@
+# Business keys must be unique in the raw data (one row per entity).
+models:
+  - name: stg_factories
+    columns:
+      - name: factory_id
+        data_tests: [unique, not_null]
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+  - name: stg_clients
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: nif
+        data_tests: [unique, not_null]
+  - name: stg_deliveries
+    columns:
+      - name: delivery_id
+        data_tests: [unique, not_null]
+      - name: factory_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_factories'), field: factory_id}}

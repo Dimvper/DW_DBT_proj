@@ -1,0 +1,24 @@
+name: encomendas
+version: "1.0.0"
+profile: encomendas
+
+# Seeds land in <target schema>_raw (dw_dbt_raw). Types fixed so dbt does not guess them.
+seeds:
+  encomendas:
+    +schema: raw
+    raw_products:
+      +column_types: {price_unit: "numeric(10,2)", updated_at: timestamp}
+    raw_clients:
+      +column_types: {nif: varchar(9), updated_at: timestamp}
+    raw_deliveries:
+      +column_types: {arrival_date: date, delivery_date: date}
+
+# Models land in the target schema (dw_dbt).
+#   staging/: views, 1:1 cleaning of the raw seeds (cheap, always fresh)
+#   marts/:   tables, the star schema that Metabase reads
+models:
+  encomendas:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
