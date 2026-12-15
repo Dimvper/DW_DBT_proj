@@ -30,15 +30,15 @@ services:
       retries: 20
 
   dbt:
-    build: ./encomendas
-    environment:   # read by encomendas/profiles.yml
+    build: ./dbt_encomendas
+    environment:   # read by dbt_encomendas/profiles.yml
       DB_HOST: postgres   # inside the Docker network: service name + container port
       DB_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - ./encomendas:/dbt   # edits to seeds/models are picked up without rebuilding the image
+      - ./dbt_encomendas:/dbt   # edits to seeds/models are picked up without rebuilding the image
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,6 +1,6 @@
 """Generate the dbt seed CSVs (replaces SQL_fill_db.sql).
 
-Usage (from the encomendas/ folder):
+Usage (from the dbt_encomendas/ folder):
   python scripts/generate_seeds.py                   # initial state (everything valid from 2024-01-01)
   python scripts/generate_seeds.py --apply-changes   # the SQL_update_db.sql changes, valid from 2025-04-01
 Same RANDOM_SEED -> same CSVs, so runs are reproducible.
