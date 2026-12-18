@@ -94,7 +94,7 @@ This starts, in order:
 1. **postgres**: waits until healthy. On the first start, `docker/init-roles.sh` creates the Metabase roles.
 2. **dbt**: runs `dbt build` (seeds, staging, snapshots, marts, tests), then exits. Expect `PASS=43 WARN=0 ERROR=0` in `docker compose logs dbt`.
 3. **metabase**: at http://localhost:3000.
-4. **metabase-setup**: creates the admin from `MB_ADMIN_EMAIL` / `MB_ADMIN_PASSWORD` connects the warehouse and builds two Portuguese dashboards, then exits:
+4. **metabase-setup**: creates the admin from `MB_ADMIN_EMAIL` / `MB_ADMIN_PASSWORD`, connects the warehouse and builds two Portuguese dashboards, then exits:
    - **Tempos de entrega**: charts of delivery time per factory, product and month.
    - **Análises dos tempos de entrega**: the queries in `dbt_encomendas/analyses/delivery_time_stats.sql` as tables, each with a chart.
 
