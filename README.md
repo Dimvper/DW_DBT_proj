@@ -9,13 +9,35 @@ The question the warehouse answers: **how long do deliveries take**, per factory
 
 ## Architecture
 
+### System overview
+
+```mermaid
+flowchart LR
+    gen["Python generator"] -->|CSV seeds| dbt
+    subgraph compose["Docker Compose"]
+        dbt["dbt Core"] -->|Runs dbt build| pg[("PostgreSQL")]
+        pg -->|Read-only access to marts| mb["Metabase"]
+        setup["metabase-setup"] -.->|Configures connection| mb
+    end
 ```
-seeds (CSV)       staging (views)    snapshots (SCD2)    marts (tables)
-raw_factories  ─► stg_factories  ────────────────────►  dim_factory ──┐
-raw_products   ─► stg_products   ─► snap_product  ───►  dim_product ──┤
-raw_clients    ─► stg_clients    ─► snap_client   ───►  dim_client  ──┼─► fact_deliveries ─► mv_delivery_times
-raw_deliveries ─► stg_deliveries ─────────────────────────────────────┘
-                                                                         Metabase reads the marts (read-only)
+
+### dbt model lineage
+
+Follow each source down to the delivery metrics. Only products and clients use snapshots to preserve history.
+
+```mermaid
+flowchart TD
+    rf["raw_factories"] --> sf["stg_factories"] --> df["dim_factory"]
+    rp["raw_products"] --> sp["stg_products"] --> hp["snap_product"] --> dp["dim_product"]
+    rc["raw_clients"] --> sc["stg_clients"] --> hc["snap_client"] --> dc["dim_client"]
+    rd["raw_deliveries"] --> sd["stg_deliveries"]
+    df & dp & dc & sd --> fact["fact_deliveries"]
+    fact --> mv["mv_delivery_times"]
+    df & dp & dc --> mv
+    classDef history fill:#FFF2CF,stroke:#AE7300,color:#472D00
+    classDef output fill:#DDF5EE,stroke:#087D65,color:#063E34
+    class hp,hc history
+    class fact,mv output
 ```
 
 | Layer | Schema | What it does |
