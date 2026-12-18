@@ -69,6 +69,7 @@ services:
       MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD}
     volumes:
       - ./metabase/setup_metabase.py:/setup_metabase.py:ro
+      - ./dbt_encomendas/analyses:/analyses:ro   # queries shown as tables in Metabase
     depends_on:
       metabase:
         condition: service_started

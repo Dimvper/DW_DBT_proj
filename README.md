@@ -65,7 +65,7 @@ flowchart TD
 ├── docker-compose.yml          Postgres, dbt, Metabase, Metabase setup
 ├── .env.example                template for .env (credentials)
 ├── docker/init-roles.sh        creates the Metabase roles on first start
-├── metabase/setup_metabase.py  creates the Metabase admin and connects the warehouse
+├── metabase/setup_metabase.py  creates the Metabase admin, connects the warehouse, builds the dashboards
 ├── scripts/SQL_*.sql           the original hand-written warehouse
 └── dbt_encomendas/             the dbt project
     ├── dbt_project.yml         seed types, materialization per folder, grants
@@ -94,7 +94,11 @@ This starts, in order:
 1. **postgres**: waits until healthy. On the first start, `docker/init-roles.sh` creates the Metabase roles.
 2. **dbt**: runs `dbt build` (seeds, staging, snapshots, marts, tests), then exits. Expect `PASS=43 WARN=0 ERROR=0` in `docker compose logs dbt`.
 3. **metabase**: at http://localhost:3000.
-4. **metabase-setup**: creates the admin from `MB_ADMIN_EMAIL` / `MB_ADMIN_PASSWORD` and connects the warehouse, then exits.
+4. **metabase-setup**: creates the admin from `MB_ADMIN_EMAIL` / `MB_ADMIN_PASSWORD` connects the warehouse and builds two Portuguese dashboards, then exits:
+   - **Tempos de entrega**: charts of delivery time per factory, product and month.
+   - **Análises dos tempos de entrega**: the queries in `dbt_encomendas/analyses/delivery_time_stats.sql` as tables, each with a chart.
+
+   A dashboard that already exists is skipped. To rebuild one after changing its SQL or labels, delete it in Metabase and run `docker compose run --rm --no-deps metabase-setup`.
 
 Log in to Metabase with the admin email and password from `.env`. The warehouse appears as **ENCOMENDAS (dbt)**.
 
